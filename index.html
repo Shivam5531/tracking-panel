@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Affiliate Dashboard</title>
+
+    <style>
+        body {
+            background: #0f172a;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #22c55e;
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        table {
+            width: 85%;
+            margin: auto;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #334155;
+            padding: 10px;
+        }
+
+        th {
+            background: #1e293b;
+        }
+
+        #summary {
+            margin-top: 15px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>🔥 Sub Affiliate Performance Panel</h2>
+
+<!-- 🔥 DATE FILTER -->
+<div>
+    From: <input type="date" id="fromDate">
+    To: <input type="date" id="toDate">
+    <button onclick="loadData()">Apply Filter</button>
+</div>
+
+<h3 id="summary"></h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Sub Affiliate</th>
+            <th>Total Clicks</th>
+            <th>Total Conversion</th>
+            <th>Total Payout</th>
+        </tr>
+    </thead>
+    <tbody id="data"></tbody>
+</table>
+
+<script>
+
+async function loadData() {
+
+    const from = document.getElementById("fromDate").value || "2026-04-01";
+    const to = document.getElementById("toDate").value || "2026-04-30";
+
+    const res = await fetch(`/report?from=${from}&to=${to}`);
+    const json = await res.json();
+
+    let html = "";
+
+    let totalClicks = 0;
+    let totalConv = 0;
+    let totalPayout = 0;
+
+    if(json.data && json.data.length > 0){
+
+        json.data.forEach(item => {
+
+            totalClicks += item.clicks;
+            totalConv += item.conversion;
+            totalPayout += item.payout;
+
+            html += `
+            <tr>
+                <td>${item.date}</td>
+                <td>${item.sub_id}</td>
+                <td>${item.clicks}</td>
+                <td>${item.conversion}</td>
+                <td>${item.payout}</td>
+            </tr>`;
+        });
+
+        document.getElementById("summary").innerHTML = `
+            🔥 Total Clicks: ${totalClicks} |
+            🎯 Total Conversion: ${totalConv} |
+            💰 Total Earnings: ${totalPayout}
+        `;
+
+    } else {
+        html = `<tr><td colspan="5">No Data Found</td></tr>`;
+        document.getElementById("summary").innerHTML = "";
+    }
+
+    document.getElementById("data").innerHTML = html;
+}
+
+// default load
+loadData();
+
+</script>
+
+</body>
+</html>
